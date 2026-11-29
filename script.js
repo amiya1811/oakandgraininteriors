@@ -508,27 +508,51 @@ setT(initDark);
 tg.addEventListener('click', () => setT(document.documentElement.dataset.theme !== 'dark'));
 
 // ============================================================================
-// 6. SCROLL REVEAL & NUMERIC STATS COUNTER ANIMATION
+// 6. SCROLL REVEAL & PARALLAX HORIZONTAL SLIDE EFFECT (Exact Original)
 // ============================================================================
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) {
-    e.target.classList.add('in');
-    e.target.querySelectorAll('.st b').forEach(b => {
-      if (b.dataset.done) return;
-      b.dataset.done = '1';
-      const tg = +b.dataset.n;
-      const su = b.dataset.s || '';
-      let s = performance.now();
-      (function a(n) {
-        const p = Math.min((n - s) / 1400, 1);
-        b.textContent = Math.floor(p * tg) + su;
-        if (p < 1) requestAnimationFrame(a);
-      })(s);
-    });
-    io.unobserve(e.target);
+// Configure horizontal sliding text lines on all .rv headings (.slx)
+document.querySelectorAll('.rv').forEach(h => {
+  [...h.children].forEach((x, i) => {
+    x.classList.add('slx');
+    x.dataset.dir = i ? 1 : -1;
+  });
+});
+
+const sx = [...document.querySelectorAll('.slx')];
+sx.forEach(e => { e._c = 1; });
+
+(function tick() {
+  const vh = innerHeight;
+  sx.forEach(e => {
+    const r = e.getBoundingClientRect();
+    let p = Math.min(Math.max((vh * 0.98 - r.top) / (vh * 0.55), 0), 1);
+    p = 1 - Math.pow(1 - p, 3);
+    e._c += ((1 - p) - e._c) * 0.1;
+    e.style.transform = e._c < 0.002 ? '' : `translateX(${e.dataset.dir * e._c * (+e.dataset.k || 1) * 50}vw)`;
+  });
+  requestAnimationFrame(tick);
+})();
+
+// Numeric stats counter animation
+function count(el) {
+  const to = +el.dataset.n;
+  const t = performance.now();
+  (function f(n) {
+    const k = Math.min((n - t) / 1500, 1);
+    el.textContent = Math.floor(to * k) + (el.dataset.s || '');
+    if (k < 1) requestAnimationFrame(f);
+  })(t);
+}
+
+const io = new IntersectionObserver(es => es.forEach(x => {
+  if (x.isIntersecting) {
+    x.target.classList.add('in');
+    x.target.querySelectorAll('[data-n]').forEach(count);
+    io.unobserve(x.target);
   }
-}), { threshold: .15 });
-document.querySelectorAll('.fd').forEach(el => io.observe(el));
+}), { threshold: 0.15 });
+
+document.querySelectorAll('.rv, .fd').forEach(e => io.observe(e));
 
 // Restore original hero and about section images
 try {
