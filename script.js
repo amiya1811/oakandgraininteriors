@@ -215,8 +215,11 @@ function renderCoverflow() {
 function updateCoverflowPositions() {
   if (!cfStage) return;
   const cards = cfStage.querySelectorAll('.cf-card');
-  const isMobile = window.innerWidth < 640;
-  const xOffset = isMobile ? 120 : 210;
+  const vw = window.innerWidth;
+  const isSmallMobile = vw < 480;
+  const isMobile = vw < 768;
+  const isTablet = vw < 1024;
+  const xOffset = isSmallMobile ? 65 : isMobile ? 85 : isTablet ? 140 : 200;
 
   cards.forEach((card, i) => {
     // Modular circular distance so last card connects smoothly with first card in an infinite loop!
@@ -523,12 +526,14 @@ sx.forEach(e => { e._c = 1; });
 
 (function tick() {
   const vh = innerHeight;
+  const vw = innerWidth;
+  const maxShift = vw < 640 ? 14 : vw < 1024 ? 22 : 36;
   sx.forEach(e => {
     const r = e.getBoundingClientRect();
     let p = Math.min(Math.max((vh * 0.98 - r.top) / (vh * 0.55), 0), 1);
     p = 1 - Math.pow(1 - p, 3);
     e._c += ((1 - p) - e._c) * 0.1;
-    e.style.transform = e._c < 0.002 ? '' : `translateX(${e.dataset.dir * e._c * (+e.dataset.k || 1) * 50}vw)`;
+    e.style.transform = e._c < 0.002 ? '' : `translateX(${e.dataset.dir * e._c * (+e.dataset.k || 1) * maxShift}vw)`;
   });
   requestAnimationFrame(tick);
 })();
